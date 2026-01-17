@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>房贷计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2c3e50;
+        }
+        
+        .input-section {
+            margin-bottom: 30px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 8px;
+        }
+        
+        .radio-group input[type="radio"] {
+            margin-right: 5px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        #calculateBtn {
+            background-color: #3498db;
+            color: #fff;
+        }
+        
+        #calculateBtn:hover {
+            background-color: #2980b9;
+        }
+        
+        #clearBtn {
+            background-color: #e74c3c;
+            color: #fff;
+        }
+        
+        #clearBtn:hover {
+            background-color: #c0392b;
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            margin-top: 15px;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .result-section {
+            display: none;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #eee;
+        }
+        
+        .result-section h2 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        
+        .result-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .result-item {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            text-align: center;
+        }
+        
+        .result-item .label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .result-item .value {
+            display: block;
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .detail-section h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .payment-schedule {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 15px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .radio-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .result-summary {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>房贷计算器</h1>
+        
+        <div class="input-section">
+            <div class="input-group">
+                <label for="loanAmount">贷款总额（元）：</label>
+                <input type="number" id="loanAmount" placeholder="请输入贷款总额">
+            </div>
+            
+            <div class="input-group">
+                <label for="loanYears">贷款年限（年）：</label>
+                <input type="number" id="loanYears" placeholder="请输入贷款年限">
+            </div>
+            
+            <div class="input-group">
+                <label for="interestRate">年利率（%）：</label>
+                <input type="number" id="interestRate" placeholder="请输入年利率" step="0.01">
+            </div>
+            
+            <div class="input-group">
+                <label>还款方式：</label>
+                <div class="radio-group">
+                    <input type="radio" id="equalPayment" name="paymentType" value="equalPayment" checked>
+                    <label for="equalPayment">等额本息</label>
+                    <input type="radio" id="equalPrincipal" name="paymentType" value="equalPrincipal">
+                    <label for="equalPrincipal">等额本金</label>
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button id="calculateBtn">计算</button>
+                <button id="clearBtn">清空</button>
+            </div>
+            
+            <div id="errorMsg" class="error-message"></div>
+        </div>
+        
+        <div id="resultSection" class="result-section">
+            <h2>计算结果</h2>
+            <div class="result-summary">
+                <div class="result-item">
+                    <span class="label">每月还款额：</span>
+                    <span id="monthlyPayment" class="value"></span>
+                </div>
+                <div class="result-item">
+                    <span class="label">总利息：</span>
+                    <span id="totalInterest" class="value"></span>
+                </div>
+                <div class="result-item">
+                    <span class="label">还款总额：</span>
+                    <span id="totalPayment" class="value"></span>
+                </div>
+            </div>
+            
+            <div class="detail-section">
+                <h3>每月还款明细</h3>
+                <div id="paymentSchedule" class="payment-schedule"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 获取DOM元素
+        const loanAmountInput = document.getElementById('loanAmount');
+        const loanYearsInput = document.getElementById('loanYears');
+        const interestRateInput = document.getElementById('interestRate');
+        const equalPaymentRadio = document.getElementById('equalPayment');
+        const equalPrincipalRadio = document.getElementById('equalPrincipal');
+        const calculateBtn = document.getElementById('calculateBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const errorMsg = document.getElementById('errorMsg');
+        const resultSection = document.getElementById('resultSection');
+        const monthlyPaymentSpan = document.getElementById('monthlyPayment');
+        const totalInterestSpan = document.getElementById('totalInterest');
+        const totalPaymentSpan = document.getElementById('totalPayment');
+        const paymentScheduleDiv = document.getElementById('paymentSchedule');
+        
+        // 格式化金额为人民币格式
+        function formatCurrency(amount) {
+            return amount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+        
+        // 验证输入
+        function validateInputs() {
+            const loanAmount = parseFloat(loanAmountInput.value);
+            const loanYears = parseFloat(loanYearsInput.value);
+            const interestRate = parseFloat(interestRateInput.value);
+            
+            if (isNaN(loanAmount) || loanAmount <= 0 || 
+                isNaN(loanYears) || loanYears <= 0 || 
+                isNaN(interestRate) || interestRate <= 0) {
+                errorMsg.textContent = '请输入有效数字';
+                return false;
+            }
+            
+            errorMsg.textContent = '';
+            return true;
+        }
+        
+        // 计算等额本息
+        function calculateEqualPayment(loanAmount, loanMonths, monthlyRate) {
+            const monthlyPayment = loanAmount * monthlyRate * Math.pow(1 + monthlyRate, loanMonths) / 
+                                  (Math.pow(1 + monthlyRate, loanMonths) - 1);
+            const totalPayment = monthlyPayment * loanMonths;
+            const totalInterest = totalPayment - loanAmount;
+            
+            // 生成每月还款明细
+            const schedule = [];
+            let remainingPrincipal = loanAmount;
+            
+            for (let i = 1; i <= loanMonths; i++) {
+                const monthlyInterest = remainingPrincipal * monthlyRate;
+                const monthlyPrincipal = monthlyPayment - monthlyInterest;
+                remainingPrincipal -= monthlyPrincipal;
+                
+                schedule.push({
+                    month: i,
+                    principal: monthlyPrincipal,
+                    interest: monthlyInterest,
+                    remaining: Math.max(0, remainingPrincipal)
+                });
+            }
+            
+            return {
+                monthlyPayment: monthlyPayment,
+                totalPayment: totalPayment,
+                totalInterest: totalInterest,
+                schedule: schedule
+            };
+        }
+        
+        // 计算等额本金
+        function calculateEqualPrincipal(loanAmount, loanMonths, monthlyRate) {
+            const monthlyPrincipal = loanAmount / loanMonths;
+            let totalPayment = 0;
+            let totalInterest = 0;
+            
+            // 生成每月还款明细
+            const schedule = [];
+            let remainingPrincipal = loanAmount;
+            
+            for (let i = 1; i <= loanMonths; i++) {
+                const monthlyInterest = remainingPrincipal * monthlyRate;
+                const monthlyPayment = monthlyPrincipal + monthlyInterest;
+                totalPayment += monthlyPayment;
+                totalInterest += monthlyInterest;
+                remainingPrincipal -= monthlyPrincipal;
+                
+                schedule.push({
+                    month: i,
+                    principal: monthlyPrincipal,
+                    interest: monthlyInterest,
+                    remaining: Math.max(0, remainingPrincipal)
+                });
+            }
+            
+            return {
+                monthlyPayment: schedule[0].principal + schedule[0].interest, // 首月还款额
+                totalPayment: totalPayment,
+                totalInterest: totalInterest,
+                schedule: schedule
+            };
+        }
+        
+        // 显示结果
+        function displayResult(result) {
+            // 显示主要结果
+            monthlyPaymentSpan.textContent = formatCurrency(result.monthlyPayment) + ' 元';
+            totalInterestSpan.textContent = formatCurrency(result.totalInterest) + ' 元';
+            totalPaymentSpan.textContent = formatCurrency(result.totalPayment) + ' 元';
+            
+            // 生成并显示还款明细表格
+            let tableHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>期数</th>
+                            <th>每月还款额（元）</th>
+                            <th>每月本金（元）</th>
+                            <th>每月利息（元）</th>
+                            <th>剩余本金（元）</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            result.schedule.forEach(item => {
+                const monthlyPayment = item.principal + item.interest;
+                tableHTML += `
+                    <tr>
+                        <td>${item.month}</td>
+                        <td>${formatCurrency(monthlyPayment)}</td>
+                        <td>${formatCurrency(item.principal)}</td>
+                        <td>${formatCurrency(item.interest)}</td>
+                        <td>${formatCurrency(item.remaining)}</td>
+                    </tr>
+                `;
+            });
+            
+            tableHTML += `
+                    </tbody>
+                </table>
+            `;
+            
+            paymentScheduleDiv.innerHTML = tableHTML;
+            
+            // 显示结果区域
+            resultSection.style.display = 'block';
+        }
+        
+        // 计算按钮点击事件
+        calculateBtn.addEventListener('click', function() {
+            // 验证输入
+            if (!validateInputs()) {
+                return;
+            }
+            
+            // 获取输入值
+            const loanAmount = parseFloat(loanAmountInput.value);
+            const loanYears = parseFloat(loanYearsInput.value);
+            const interestRate = parseFloat(interestRateInput.value);
+            const loanMonths = loanYears * 12;
+            const monthlyRate = interestRate / 100 / 12;
+            
+            let result;
+            
+            // 根据还款方式计算
+            if (equalPaymentRadio.checked) {
+                result = calculateEqualPayment(loanAmount, loanMonths, monthlyRate);
+            } else {
+                result = calculateEqualPrincipal(loanAmount, loanMonths, monthlyRate);
+            }
+            
+            // 显示结果
+            displayResult(result);
+        });
+        
+        // 清空按钮点击事件
+        clearBtn.addEventListener('click', function() {
+            // 清空输入
+            loanAmountInput.value = '';
+            loanYearsInput.value = '';
+            interestRateInput.value = '';
+            equalPaymentRadio.checked = true;
+            
+            // 清空错误信息和结果
+            errorMsg.textContent = '';
+            resultSection.style.display = 'none';
+            monthlyPaymentSpan.textContent = '';
+            totalInterestSpan.textContent = '';
+            totalPaymentSpan.textContent = '';
+            paymentScheduleDiv.innerHTML = '';
+        });
+        
+        // 输入框输入事件，清除错误信息
+        loanAmountInput.addEventListener('input', function() {
+            errorMsg.textContent = '';
+        });
+        
+        loanYearsInput.addEventListener('input', function() {
+            errorMsg.textContent = '';
+        });
+        
+        interestRateInput.addEventListener('input', function() {
+            errorMsg.textContent = '';
+        });
+    </script>
+</body>
+</html>
